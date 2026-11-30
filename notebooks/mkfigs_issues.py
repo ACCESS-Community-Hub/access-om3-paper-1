@@ -27,7 +27,7 @@ ISSUES: dict[str, str] = {
     "StraitTransports":                        f"[#1]({_GH}/1) Drake Passage, [#16]({_GH}/16) Indonesian straits, [#41]({_GH}/41) Western boundary currents",
     "SSH":                                     f"[#4]({_GH}/4) Global dynamic sea level",
     "Currents_streamfunction_variability":     f"[#18]({_GH}/18) Evaluation: mean surface current speed, standard deviation of sea level anomaly and mean barotropic streamfunction",
-    "Overturning_in_ACCESS_OM3":               f"[#6]({_GH}/6) Overturning circulation",
+    "Overturning_in_ACCESS_OM3":               f"[#6]({_GH}/6) Overturning circulation, [#7]({_GH}/7) AMOC time series, [#195]({_GH}/195) AMOC bias: Atlantic zonal-mean T/S bias sections, [#196]({_GH}/196) Low-AMOC solutions in other models",
     "SST":                                     f"[#9]({_GH}/9) — Global SST bias",
     "SST-OM2":                                 f"[#9]({_GH}/9) — Global SST bias (OM2 comparison)",
     "SSS":                                     f"[#10]({_GH}/10) — Global SSS bias",
