@@ -57,8 +57,9 @@
 #1. git checkout eval-<ENAME>
 #1.   (no eval-<ENAME> branch yet? create it from the last published tag:
 #1.    git switch -c eval-<ENAME> refs/tags/<ENAME>-YYYY.MM.NNN)
-#1. git submodule update --init --recursive  # in case the pin moved; a tag older than the
-#1.   eval-<ENAME> workflow may pin an older access-model-mkfigs (see the mkfigs README)
+#1. git submodule update --init --recursive
+#1.   If the pinned access-model-mkfigs predates the eval-<ENAME> workflow, update it to a compatible
+#1.   revision before proceeding (see the mkfigs README).
 #1. python3 -m mkfigs.restore   # download previously committed notebooks from Figshare
 #1. Edit the notebook array below: add new notebooks, or re-enable ones to re-run
 #1. qsub mkfigs.sh
