@@ -14,7 +14,7 @@ Contributors are mostly scientists who want to get some new analysis done to imp
 
 ## Experiments
 
-The experiments to analyse, and the path to each one's intake-esm datastore (the value for `esm_file`), are listed in the [Experiments table](https://access-om3-configs.access-hive.org.au/latest/Experiments/) of the ACCESS-OM3 configuration docs. Take paths from there rather than guessing them or copying them from an old notebook. The template's `esm_file` is usually the latest main run; the README's "Guidelines for creating Figures" says which run to use for the paper.
+Retrieve datastore paths (the value for `esm_file`) from the Experiments table linked in the README. If it is inaccessible, ask the user rather than guessing or reusing outdated paths.
 
 ## Layout
 
@@ -40,7 +40,7 @@ The experiments to analyse, and the path to each one's intake-esm datastore (the
 - **Send results through `mkmd`.** At least one uncommented `mkmd.savefig(fig, title, caption, dpi=...)` or `mkmd.table(title, lines)` call, or nothing reaches the website. Don't save figures with `plt.savefig` for the website.
 - **Clear figure outputs before committing.** The repo is already large, and more than 1 MB of saved images gets a warning. Text and table outputs are fine.
 - **To run the notebook in the pipeline**, add its name without `.ipynb` to the `array` in `mkfigs.sh`, and add an entry for it to `ISSUES` in `mkfigs_issues.py`, in the same form as the others (e.g. `"SST": f"[#9]({_GH}/9) — Global SST bias",`). If the issue isn't in a `CATEGORIES` group yet, the notebook appears under "Miscellaneous"; add it to the group that matches #23 if one fits.
-- **A notebook that isn't for the pipeline** (exploratory work, OM2-only analysis, a one-off script) gets `"mkfigs": {"skip": true, "reason": "..."}` in its notebook metadata instead. Don't add it to the `array`.
+- **A notebook that isn't for the pipeline** (exploratory work, OM2-only analysis, a one-off script) stays out of the `array`, which is the only thing that decides what the pipeline runs. If it would fail the static checks, also give it `"mkfigs": {"skip": true, "reason": "..."}` in its notebook metadata: this only turns off `check_notebooks.py` for it.
 - **Leave the run settings in `mkfigs.sh` alone** unless asked: the `ENAME`/`ESMDIR` lines (the last uncommented pair wins), the `#PBS` header and the `conda/analysis3` module. These belong to whoever runs the pipeline.
 
 ## access-model-mkfigs
@@ -61,7 +61,7 @@ The [Notebook checks](.github/workflows/notebook-checks.yml) workflow runs `note
   python check_notebooks.py MyNotebook.ipynb      # just these
   ```
 
-- Errors fail the check, so fix any in the notebooks the PR changes. Fix their warnings too where it's quick; otherwise mention them. Findings in other notebooks aren't the PR's to fix.
+- An error in any notebook fails the check, including notebooks the PR didn't touch. Fix errors in the notebooks the PR changes, and their warnings where it's quick; otherwise mention them. If the check fails only because of another notebook, say so in the PR rather than fixing that notebook there.
 - Don't edit `check_notebooks.py`, or mark a notebook to skip, just to make a finding go away.
 - The workflow doesn't run on a PR that changes only `CITATION.cff` or the docs, so check those yourself (see below).
 
@@ -82,6 +82,7 @@ Contributors are listed in `CITATION.cff`, which is also the author list on the 
 
 ## Pull requests
 
+- Keep the user's working state: don't switch branches, stash, reset or discard uncommitted changes, and don't commit or push unless the user asks.
 - Work on a branch in this repo rather than a fork. Contributors can ask for write access (see the README), and a PR from a fork doesn't get the checks comment.
 - Prefer a PR to pushing to `main` (the README allows both), so the checks run before the change is merged.
 - In the PR description, link the figure's issue (a sub-issue of [#23](https://github.com/ACCESS-Community-Hub/access-om3-paper-1/issues/23)), give the datastore the notebook was run with, and say what was run (see [How to help](#how-to-help)). Say how AI tools were used.
@@ -92,11 +93,11 @@ Contributors are listed in `CITATION.cff`, which is also the author list on the 
 These are written by `mkfigs.pushit` when an experiment is published. Don't edit them by hand:
 
 - the `nav:` block of `documentation/mkdocs.yml`, the pages under `documentation/docs/pages/experiments/` and the top of `documentation/docs/pages/index.md`. Hand-written text in `index.md` must be inside `<!-- preamble-extra -->` ... `<!-- /preamble-extra -->` above the `<!-- experiments -->` anchor.
-- notebooks as papermill ran them (with an injected `# Parameters` cell) and `mkfigs_output_<ENAME>/`. These never go on `main`: they are committed on `eval-<ENAME>` branches and tagged `<ENAME>-YYYY.MM.NNN`. Don't create, move or delete those branches and tags.
+- notebooks as papermill ran them (with an injected `# Parameters` cell) and `mkfigs_output_<ENAME>/`. These never go on `main`: they are committed on `eval-<ENAME>` branches and tagged `<ENAME>-YYYY.MM.NNN`. Don't create, move or delete those branches and tags yourself. Only the publishing workflow (`mkfigs.pushit`) should change them, and only run it when the user explicitly asks.
 
 ## Gadi
 
 The notebooks run on Gadi at NCI, usually on ARE, and read data under `/g/data`.
 
-- Python environment: `module use /g/data/xp65/public/modules && module load conda/analysis3-26.08`. Use the same version as `mkfigs.sh`.
+- Python environment: load the same `conda/analysis3-...` module as `mkfigs.sh` (`module use /g/data/xp65/public/modules && module load conda/analysis3-<version from mkfigs.sh>`), so the notebook runs in the pipeline's environment.
 - Clone with the submodule: `git clone --recurse-submodules git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git`.
