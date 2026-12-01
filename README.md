@@ -25,13 +25,10 @@ The [mega-issue](https://github.com/ACCESS-Community-Hub/access-om3-paper-1/issu
 The `notebooks/mkfigs.sh` workflow and the evaluation notebooks depend on the [`access-model-mkfigs`](https://github.com/ACCESS-NRI/access-model-mkfigs) package, provided here as a git submodule at `external/access-model-mkfigs`. If you skip the submodule setup, notebooks will fail with `ModuleNotFoundError: No module named 'mkfigs'` and `mkfigs.sh` will fail the same way.
 
 - **Cloning for the first time?** Use `--recurse-submodules` (see step 1 below).
-- **Already have the repo cloned?** Initialise the submodule:
-  ```bash
-  git submodule update --init --recursive
-  ```
-- **Cloned before the submodule moved to ACCESS-NRI?** Update its URL in your clone:
+- **Already have the repo cloned?** Synchronise the submodule URL (particularly if you cloned before the submodule moved to ACCESS-NRI) and initialise the submodule:
   ```bash
   git submodule sync --recursive
+  git submodule update --init --recursive
   ```
 
 ### How to copy the `access-om3-paper-1` repo and create a notebook
