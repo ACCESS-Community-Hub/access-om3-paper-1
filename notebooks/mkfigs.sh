@@ -39,11 +39,15 @@
 #   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
 #   (open a notebook — notebooks/mkfigs_bootstrap.py handles the PYTHONPATH bit)
 #
-## To run follow-up commands (pushit / restore) from a login node:
+## To run mkfigs commands from a login node:
 #   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
 #   export PYTHONPATH="<WFOLDER>/external/access-model-mkfigs/src:${PYTHONPATH}"
 #   python3 -m mkfigs.pushit  [--dry-run] [--check-figshare-upload]
 #   python3 -m mkfigs.restore [--ename ENAME] [--force]
+#
+## To preview per-notebook PBS jobs (access-model-mkfigs v0.2.0 or newer):
+#   Use the login-node setup above, then run from notebooks/ with PROJECT set.
+#   python3 -m mkfigs.submit --dry-run SST pPV
 #
 ## To upgrade access-model-mkfigs (bump the pinned submodule commit):
 #   cd external/access-model-mkfigs && git fetch --tags && git checkout <tag>
@@ -201,9 +205,11 @@ array=(
 )
 #SSH uses a lot of memory !!
 
-# Pack array into colon-separated env var consumed by mkfigs-run
-printf -v MKFIGS_NOTEBOOKS '%s:' "${array[@]}"
-MKFIGS_NOTEBOOKS="${MKFIGS_NOTEBOOKS%:}"
+# The notebook and summary jobs started by mkfigs.submit pass their lists via qsub -v.
+# Use the full array when MKFIGS_NOTEBOOKS is unset or empty.
+# Keep the default expansion below so mkfigs.submit can verify the override.
+printf -v _all_notebooks '%s:' "${array[@]}"
+MKFIGS_NOTEBOOKS="${MKFIGS_NOTEBOOKS:-${_all_notebooks%:}}"
 
 # ---------------------------------------------------------------------------
 # Hand off to mkfigs-run (inherits the conda environment loaded above)
