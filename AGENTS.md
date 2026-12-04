@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents working in ACCESS-Community-Hub/access-om3-paper-1.
 
-The [`README.md`](README.md) is the reference for how this repo works: read "How it works", "Guidelines for creating Figures" and "Notebooks" before making changes. The figure pipeline itself is documented in the [access-model-mkfigs README](https://github.com/ACCESS-NRI/access-model-mkfigs#readme) (also in `external/access-model-mkfigs/README.md`). This file only lists what an agent is likely to miss.
+The [`README.md`](README.md) is the reference for how this repo works: read "How it works", "Guidelines for creating Figures" and "Notebooks" before making changes. The figure pipeline itself is documented in the [access-model-mkfigs README](https://github.com/ACCESS-NRI/access-model-mkfigs#readme). This file only lists what an agent is likely to miss.
 
 ## How to help
 
@@ -23,8 +23,6 @@ Retrieve datastore paths (the value for `esm_file`) from the Experiments table l
   - `mkfigs.sh`: the PBS script that runs the notebooks in its `array` against one experiment (`ENAME`, `ESMDIR`).
   - [`mkfigs_issues.py`](notebooks/mkfigs_issues.py): maps each notebook to its GitHub issue(s) (`ISSUES`), which are linked from the notebook's page on the website, and groups the notebooks into the categories of [#23](https://github.com/ACCESS-Community-Hub/access-om3-paper-1/issues/23) (`CATEGORIES`). `check_mkfigs_issues.py` lists what it has for each notebook in the `mkfigs.sh` array.
   - `check_notebooks.py`: the static checks run in CI (see [Checks](#checks)).
-  - `mkfigs_bootstrap.py`: puts the submodule on `sys.path` for interactive notebooks. Keep it.
-- `external/access-model-mkfigs`: [ACCESS-NRI/access-model-mkfigs](https://github.com/ACCESS-NRI/access-model-mkfigs) as a git submodule, pinned to a commit.
 - `documentation/`: the MkDocs site at https://access-om3-paper-1.readthedocs.io, mostly written by `mkfigs.pushit` (see [Generated files](#generated-files)).
 - `CITATION.cff`: the contributors. It is also the author list on the website.
 
@@ -45,9 +43,8 @@ Retrieve datastore paths (the value for `esm_file`) from the Experiments table l
 
 ## access-model-mkfigs
 
-- Don't edit `external/access-model-mkfigs` here. Changes to the package go to [ACCESS-NRI/access-model-mkfigs](https://github.com/ACCESS-NRI/access-model-mkfigs) as a PR. It is shared with [access-cm3-paper-1](https://github.com/ACCESS-Community-Hub/access-cm3-paper-1), so a change must work for both.
-- Bump the pinned commit only when asked, in a PR of its own (see "Upgrading the pinned version" in the mkfigs README). If the template's first two cells or the `MkmdWriter` calls change in mkfigs, update `00_template_notebook.ipynb`, the README's "Notebooks" section and `check_notebooks.py` in the same PR.
-- A clone without the submodule fails with `ModuleNotFoundError: No module named 'mkfigs'`. Run `git submodule update --init --recursive`; don't install `mkfigs` some other way.
+- Changes to the package go to [ACCESS-NRI/access-model-mkfigs](https://github.com/ACCESS-NRI/access-model-mkfigs) as a PR. It is shared with [access-cm3-paper-1](https://github.com/ACCESS-Community-Hub/access-cm3-paper-1), so a change must work for both.
+- The Gadi module pinned in the README and `mkfigs.sh` supplies `mkfigs`. Use that module for PBS jobs and login-node commands, and its corresponding kernel for interactive notebooks.
 
 ## Checks
 
@@ -100,4 +97,3 @@ These are written by `mkfigs.pushit` when an experiment is published. Don't edit
 The notebooks run on Gadi at NCI, usually on ARE, and read data under `/g/data`.
 
 - Python environment: load the same `conda/analysis3-...` module as `mkfigs.sh` (`module use /g/data/xp65/public/modules && module load conda/analysis3-<version from mkfigs.sh>`), so the notebook runs in the pipeline's environment.
-- Clone with the submodule: `git clone --recurse-submodules git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git`.

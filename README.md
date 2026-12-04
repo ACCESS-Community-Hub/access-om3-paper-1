@@ -20,16 +20,72 @@ All aspects of the project are tracked through [issues](https://github.com/ACCES
 
 The [mega-issue](https://github.com/ACCESS-Community-Hub/access-om3-paper-1/issues/23) is used to track all evaluation metrics. Please create new Figures as sub-issues of the mega-issue, and follow the checklist in the [issue template](https://github.com/ACCESS-Community-Hub/access-om3-paper-1/issues/new?template=fig-issue-template.md).
 
-### ⚠️ This repo uses a git submodule
+### Load Analysis3 on Gadi
 
-The `notebooks/mkfigs.sh` workflow and the evaluation notebooks depend on the [`access-model-mkfigs`](https://github.com/ACCESS-NRI/access-model-mkfigs) package, provided here as a git submodule at `external/access-model-mkfigs`. If you skip the submodule setup, notebooks will fail with `ModuleNotFoundError: No module named 'mkfigs'` and `mkfigs.sh` will fail the same way.
+Load `conda/analysis3-26.12` on Gadi. It includes Python, Papermill, and `access-model-mkfigs` 0.2.0.
 
-- **Cloning for the first time?** Use `--recurse-submodules` (see step 1 below).
-- **Already have the repo cloned?** Synchronise the submodule URL (particularly if you cloned before the submodule moved to ACCESS-NRI) and initialise the submodule:
-  ```bash
-  git submodule sync --recursive
-  git submodule update --init --recursive
-  ```
+```bash
+module purge
+module use /g/data/xp65/public/modules
+module load conda/analysis3-26.12
+```
+
+For interactive notebooks, select the `analysis3-26.12` kernel. The unversioned `conda/analysis3` module can select an older release. Use the pinned module above when following the commands printed after a run. Use the `python3 -m mkfigs.…` forms below for login-node commands.
+
+### Run and publish an evaluation on Gadi
+
+Set `ENAME`, `ESMDIR`, the notebook selection (`array`), and the PBS storage paths in [`mkfigs.sh`](notebooks/mkfigs.sh). Submit from the repository root with your PBS project set in `PROJECT`.
+
+```bash
+cd notebooks
+qsub -P "$PROJECT" mkfigs.sh
+```
+
+After the job finishes, check the notebook results in `mkfigs_output_<ENAME>/mkmd/mkfigs_run.log`. On the login node, load the same `analysis3` module as the batch job and print the active mkfigs build.
+
+```bash
+python3 -c 'from mkfigs import get_mkfigs_version; print(get_mkfigs_version())'
+```
+
+Compare the printed version with the `access-model-mkfigs` entry for that run in the log. If the versions differ, switch the login environment to the version that ran the notebooks before uploading.
+
+If an older run used a different PyPI release, use a temporary user site to install the version recorded in its log for that upload. This example uses `0.2.0`.
+
+```bash
+unset PYTHONPATH PYTHONNOUSERSITE
+upload_site=$(mktemp -d)
+export PYTHONUSERBASE="$upload_site"
+python3 -m pip install --user 'access-model-mkfigs==0.2.0'
+```
+
+Run the version check above and the upload commands below in the same login shell.
+
+> [!NOTE]
+> For runs made with the former submodule, check out the tag or commit recorded in the run log in a separate clone of `access-model-mkfigs`. From the notebook directory containing the original outputs, use the same `PYTHONPATH` prefix for the version check and each `mkfigs` upload command. For a run logged as `v0.1.0`, this previews the upload.
+>
+> ```bash
+> git clone --branch v0.1.0 --single-branch \
+>     https://github.com/ACCESS-NRI/access-model-mkfigs.git "$HOME/access-model-mkfigs-v0.1.0"
+> PYTHONPATH="$HOME/access-model-mkfigs-v0.1.0/src" \
+>     python3 -m mkfigs.pushit --dry-run --skip-figshare
+> ```
+
+From the same notebook directory, provide a Figshare personal access token via `FIGSHARE_TOKEN` or `~/.figshare_token`. To preview the upload, run `python3 -m mkfigs.pushit --dry-run`.
+
+Upload the results to a Figshare draft and check the files.
+
+```bash
+python3 -m mkfigs.pushit
+python3 -m mkfigs.pushit --check-figshare-integrity
+```
+
+Once the integrity check passes, publish the draft in Figshare and verify the public links.
+
+```bash
+python3 -m mkfigs.pushit --check-figshare-upload
+```
+
+To extend a previously published evaluation, switch to its `eval-<ENAME>` branch. If the branch is missing, create it from the latest published `<ENAME>-YYYY.MM.NNN` tag. Follow the setup instructions for that checkout, then run `python3 -m mkfigs.restore` from the same notebook directory before submitting the next job.
 
 ### How to copy the `access-om3-paper-1` repo and create a notebook
 
@@ -39,10 +95,10 @@ To start contributing to the code, you can either:
 
 The second option is recommended: the [notebook checks](#checks) run on every pull request, so problems are found before they reach `main`.
 
- 1. Clone the `access-om3-paper-1` repository, including its submodule. Go to the directory where you want to store the project, e.g. `/g/data/$PROJECT/$USER/`:
+ 1. Clone the `access-om3-paper-1` repository. Go to the directory where you want to store the project, e.g. `/g/data/$PROJECT/$USER/`:
     ```bash
     cd /g/data/$PROJECT/$USER/
-    git clone --recurse-submodules git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git
+    git clone git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git
     cd access-om3-paper-1
     ```
     This uses [SSH keys for authentication with GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh), which you will also need to push your changes.
@@ -53,7 +109,7 @@ The second option is recommended: the [notebook checks](#checks) run on every pu
     ```
     To list all branches (the `*` shows the branch you're on), type `git branch -vv`.
 
- 3. Change into the `notebooks` directory:
+ 3. [Load Analysis3 on Gadi](#load-analysis3-on-gadi). Then change into the `notebooks` directory.
     ```bash
     cd notebooks
     ```
@@ -125,7 +181,6 @@ The second option is recommended: the [notebook checks](#checks) run on every pu
       cwd = nci_ipynb.dir()
       nbname = nci_ipynb.name()
       os.chdir(cwd)
-  import mkfigs_bootstrap  # noqa: adds external/access-model-mkfigs/src to sys.path (stop-gap)
   from mkfigs import MkmdWriter
   mkmd = MkmdWriter(esm_file, nbname, str(cwd), pm=papermill)
   ```
