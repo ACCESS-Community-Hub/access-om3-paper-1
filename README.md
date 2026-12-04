@@ -176,12 +176,22 @@ The second option is recommended: the [notebook checks](#checks) run on every pu
   ```
 
   ```python
+  try:
+      from mkfigs import MkmdWriter
+  except ModuleNotFoundError as exc:
+      if exc.name != "mkfigs":
+          raise
+      raise ModuleNotFoundError(
+          "This kernel cannot import mkfigs. Select the analysis3-26.12 kernel, "
+          "restart it, and rerun the notebook.",
+          name="mkfigs",
+      ) from None
+
   if not papermill:
       import nci_ipynb, os  # requires conda/analysis3-26.03 or later
       cwd = nci_ipynb.dir()
       nbname = nci_ipynb.name()
       os.chdir(cwd)
-  from mkfigs import MkmdWriter
   mkmd = MkmdWriter(esm_file, nbname, str(cwd), pm=papermill)
   ```
 
