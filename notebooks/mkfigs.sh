@@ -134,6 +134,9 @@ ENAME=MC_25km_jra_iaf+wombatlite-test5.1-8f50b769
 ESMDIR=/g/data/tm70/cyb561/esm_datastores/ol01_full/MC_8km_jra_ryf-test2-expt-c349f800/datastore.json  # built from /g/data/ol01/outputs/access-om3-8km/MC_8km_jra_ryf-test2-expt-c349f800
 ENAME=MC_8km_jra_ryf-test2-expt-c349f800
 
+ESMDIR=/g/data/ol01/outputs/access-om3-25km/MC_25km_jra_iaf+wombatlite-test5.1-HYCOM1-86e0d96f/experiment_datastore.json
+ENAME=MC_25km_jra_iaf+wombatlite-test5.1-HYCOM1-86e0d96f
+
 #supplementary
 ##AHogg GM* runs
 #ENAME=MC_25km_jra_iaf-1.0-beta-gm1-d968c801
