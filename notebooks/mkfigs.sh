@@ -26,7 +26,8 @@
 #1. qsub mkfigs.sh
 #1. python3 -m mkfigs.pushit
 #1. Log in to Figshare and publish the article
-#1. python3 -m mkfigs.pushit --check-figshare-upload   (follow the git commands it prints)
+#1. python3 -m mkfigs.pushit --check-figshare-upload   (follow the git commands it prints: they commit
+#      the results on a branch eval-<ENAME>, not main, and tag it <ENAME>-YYYY.MM.NNN)
 
 
 # access-model-mkfigs is loaded straight from the external/access-model-mkfigs
@@ -38,11 +39,15 @@
 #   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
 #   (open a notebook — notebooks/mkfigs_bootstrap.py handles the PYTHONPATH bit)
 #
-## To run follow-up commands (pushit / restore) from a login node:
+## To run mkfigs commands from a login node:
 #   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
 #   export PYTHONPATH="<WFOLDER>/external/access-model-mkfigs/src:${PYTHONPATH}"
 #   python3 -m mkfigs.pushit  [--dry-run] [--check-figshare-upload]
 #   python3 -m mkfigs.restore [--ename ENAME] [--force]
+#
+## To preview per-notebook PBS jobs (access-model-mkfigs v0.2.0 or newer):
+#   Use the login-node setup above, then run from notebooks/ with PROJECT set.
+#   python3 -m mkfigs.submit --dry-run SST pPV
 #
 ## To upgrade access-model-mkfigs (bump the pinned submodule commit):
 #   cd external/access-model-mkfigs && git fetch --tags && git checkout <tag>
@@ -51,15 +56,20 @@
 
 #
 ## Workflow — adding notebooks to (or re-running) an existing experiment
+## (details: "Workflow: add or re-run notebooks" in external/access-model-mkfigs/README.md)
 #1. git fetch --tags
-#1. git checkout <{ename}-YYYY.MM.NNN>  # the tag printed by the previous --check-figshare-upload
-#1. git submodule update --init --recursive  # in case the pin moved since your last checkout
+#1. git checkout eval-<ENAME>
+#1.   (no eval-<ENAME> branch yet? create it from the last published tag:
+#1.    git switch -c eval-<ENAME> refs/tags/<ENAME>-YYYY.MM.NNN)
+#1. git submodule update --init --recursive
+#1.   If the pinned access-model-mkfigs predates the eval-<ENAME> workflow, update it to a compatible
+#1.   revision before proceeding (see the mkfigs README).
 #1. python3 -m mkfigs.restore   # download previously committed notebooks from Figshare
 #1. Edit the notebook array below: add new notebooks, or re-enable ones to re-run
 #1. qsub mkfigs.sh
 #1. python3 -m mkfigs.pushit    # merges new results with previously committed notebooks
 #1. Log in to Figshare and publish the article
-#1. python3 -m mkfigs.pushit --check-figshare-upload
+#1. python3 -m mkfigs.pushit --check-figshare-upload   (prints `git switch eval-<ENAME>` and the next tag)
 
 set -x
 module purge
@@ -178,10 +188,13 @@ array=(
     Timeseries_daily_extreme_from_2D_fields
     timeseries
     ocean_stats
+    Closure_assessment
+    IceOcean_flux_closure
     SSH
     wombatlite_global
     Currents_streamfunction_variability
     SeaIce_Vol
+    SeaIce_speed
     temp-salt-vs-depth-latitude
     Transects
     WM_evaluation
@@ -192,9 +205,11 @@ array=(
 )
 #SSH uses a lot of memory !!
 
-# Pack array into colon-separated env var consumed by mkfigs-run
-printf -v MKFIGS_NOTEBOOKS '%s:' "${array[@]}"
-MKFIGS_NOTEBOOKS="${MKFIGS_NOTEBOOKS%:}"
+# The notebook and summary jobs started by mkfigs.submit pass their lists via qsub -v.
+# Use the full array when MKFIGS_NOTEBOOKS is unset or empty.
+# Keep the default expansion below so mkfigs.submit can verify the override.
+printf -v _all_notebooks '%s:' "${array[@]}"
+MKFIGS_NOTEBOOKS="${MKFIGS_NOTEBOOKS:-${_all_notebooks%:}}"
 
 # ---------------------------------------------------------------------------
 # Hand off to mkfigs-run (inherits the conda environment loaded above)

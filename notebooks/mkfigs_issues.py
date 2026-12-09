@@ -24,10 +24,10 @@ _CONFIGS = "https://github.com/ACCESS-NRI/access-om3-configs/issues"
 
 ISSUES: dict[str, str] = {
     "timeseries":                              f"[#3]({_GH}/3) — Global average annual mean time series",
-    "StraitTransports":                        f"[#1]({_GH}/1) Drake Passage, [#16]({_GH}/16) Indonesian straits",
-    "SSH":                                     f"[#4]({_GH}/4) Global dynamic sea level, [#5]({_GH}/5) Sea level anomaly std dev",
+    "StraitTransports":                        f"[#1]({_GH}/1) Drake Passage, [#16]({_GH}/16) Indonesian straits, [#41]({_GH}/41) Western boundary currents",
+    "SSH":                                     f"[#4]({_GH}/4) Global dynamic sea level",
     "Currents_streamfunction_variability":     f"[#18]({_GH}/18) Evaluation: mean surface current speed, standard deviation of sea level anomaly and mean barotropic streamfunction",
-    "Overturning_in_ACCESS_OM3":               f"[#6]({_GH}/6) Overturning circulation, [#7]({_GH}/7) AMOC time series",
+    "Overturning_in_ACCESS_OM3":               f"[#6]({_GH}/6) Overturning circulation, [#7]({_GH}/7) AMOC time series, [#195]({_GH}/195) AMOC bias: Atlantic zonal-mean T/S bias sections, [#196]({_GH}/196) Low-AMOC solutions in other models",
     "SST":                                     f"[#9]({_GH}/9) — Global SST bias",
     "SST-OM2":                                 f"[#9]({_GH}/9) — Global SST bias (OM2 comparison)",
     "SSS":                                     f"[#10]({_GH}/10) — Global SSS bias",
@@ -37,8 +37,8 @@ ISSUES: dict[str, str] = {
     "MeridionalHeatTransport":                 f"[#12]({_GH}/12) — Total meridional heat transport",
     "pPV":                                     f"[#14]({_GH}/14) — Planetary geostrophic potential vorticity / SAMW transects",
     "Equatorial_pacific":                      f"[#17]({_GH}/17) Equatorial T & zonal velocity contours, [#19]({_GH}/19) 20°C isotherm depth",
-    "SeaIce_area":                             f"[#20]({_GH}/20) Sea ice extent time series, [#21]({_GH}/21) Sea ice annual cycle",
-    "SeaIce_Vol":                              f"[#20]({_GH}/20) Sea ice volume time series, [#22]({_GH}/22) Sea ice thickness/concentration, [#48]({_GH}/48) Sea ice volume and thickness vs observations",
+    "SeaIce_area":                             f"[#21]({_GH}/21) Sea ice annual cycle",
+    "SeaIce_Vol":                              f"[#22]({_GH}/22) Sea ice thickness/concentration, [#48]({_GH}/48) Sea ice volume and thickness vs observations",
     "Significant_wave_height_ERA5_comparison": f"[#78]({_GH}/78) — ERA5 wave parameter comparison",
     "Mean_wave_period_ERA5_comparison":        f"[#78]({_GH}/78) — ERA5 wave parameter comparison",
     "Timeseries_daily_extreme_from_2D_fields": f"[#34]({_GH}/34) — SST/SSS/SSH/MLD daily extrema",
@@ -51,6 +51,7 @@ ISSUES: dict[str, str] = {
     "WM_evaluation":                           f"[#106]({_GH}/106) — Water mass density change Hovmöller",
     "SSS_Restoring_Timeseries":                f"[#44]({_GH}/44) — SSS restoring maps/timeseries",
     "SeaIce_mass_budget_climatology":          f"[#52]({_GH}/52) — Sea ice mass budget climatology",
+    "SeaIce_speed":                            f"[#51]({_GH}/51) — Sea ice drift speed and direction vs OSI-455",
     "Bottom_age_tracer_in_ACCESS_OM3":         f"[#31]({_GH}/31) — Bottom age after 50 years",
     "GM-Testing-in-ACCESS-OM3":                f"[#74]({_GH}/74) — GM coefficients comparison",
     "wombatlite_global":                       f"[#47]({_GH}/47) — WOMBATlite global metrics",
@@ -58,6 +59,7 @@ ISSUES: dict[str, str] = {
     "LangmuirTurbulence":                      f"[access-om3-configs#950]({_CONFIGS}/950) — Langmuir turbulence influence on MLD",
     "numerical_mixing_ACCESS_OM3":             f"[#103]({_GH}/103) — Numerical mixing",
     "ocean_stats":                             f"[#175]({_GH}/175) — Evaluation: ocean_stats diagnostics",
+    "51_si_drift_osi455":                      f"[#51]({_GH}/51) — Sea ice drift vs OSI-455",
     "Truncation_locations":                    f"[#154]({_GH}/154) — Velocity truncation locations (numerical stability diagnostic)",
 }
 
