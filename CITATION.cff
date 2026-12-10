@@ -119,6 +119,11 @@ authors:
     email: janjaap.meijer@utas.edu.au
     affiliation: Australian Antarctic Program Partnership, Institute for Marine and Antarctic Studies, University of Tasmania, Nipaluna/Hobart, Australia
     orcid: 'https://orcid.org/0000-0001-8667-488X'
+  - given-names: Micael J. T.
+    family-names: Oliveira
+    email: micael.oliveira@anu.edu.au
+    affiliation: Australia's Climate Simulator (ACCESS-NRI), Australian National University, Canberra, Australia
+    orcid: 'https://orcid.org/0000-0003-1364-0907'
 abstract: >-
   Plotting notebooks and discussion for ACCESS-OM3 model description paper.
 repository-code: 'https://github.com/ACCESS-Community-Hub/access-om3-paper-1'
