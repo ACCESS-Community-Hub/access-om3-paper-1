@@ -190,6 +190,7 @@ array=(
     Transects-mixing
     numerical_mixing_ACCESS_OM3
     Truncation_locations
+    SeaIce_polynya_extent
 )
 #SSH uses a lot of memory !!
 
