@@ -10,6 +10,10 @@ evaluation notebooks.
 This module centralises logic for:
 - Selecting variables in a model-agnostic way from intake-esm datastores.
 - Discovering longitude/latitude fields for plotting.
+- Choosing averaging windows of complete years.
+- Interpolating MOM6 native-vertical-coordinate output to depth levels, so
+  that runs with different vertical coordinates (e.g. z* and HYCOM) can be
+  compared (native_to_z).
 
 Author: Ezhilsabareesh Kannadasan
 Email: ezhilsabareesh.kannadasan@anu.edu.au
@@ -579,3 +583,140 @@ def year_slice(window):
     guarantees complete years.
     """
     return slice(f"{window[0]:04d}", f"{window[1]:04d}")
+
+
+def interfaces_to_centres(da_zi):
+    """
+    Average a quantity on native interfaces to native layer centres.
+
+    Adapted from Dougie Squire's vertical regridding examples
+    (/g/data/tm70/ds0092/sandbox/mom_regrid_vert/vert_regrid.ipynb)
+    """
+    zl = (da_zi.zi.values[:-1] + da_zi.zi.values[1:]) / 2
+    da_zi = da_zi.rename(zi="zl")
+    lowers = da_zi.isel(zl=slice(1, None)).assign_coords({"zl": zl})
+    uppers = da_zi.isel(zl=slice(None, -1)).assign_coords({"zl": zl})
+    da_zl = (lowers + uppers) / 2
+    da_zl.zl.attrs["axis"] = "Z"
+    return da_zl
+
+
+def native_to_z(da, e, target, *, method="linear"):
+    """
+    Put a MOM6 variable on native vertical levels (dim "zi" or "zl") onto
+    fixed depths, using the actual interface heights `e`.
+
+    Parameters
+    ----------
+    da : xarray.DataArray
+        Variable on native interfaces ("zi") or layers ("zl"). If it has
+        neither dim (e.g. it is already on z_l/z_i depth levels), it is
+        returned unchanged.
+    e : xarray.DataArray
+        Interface heights (m, positive up, i.e. MOM6 diagnostic "e") on native
+        "zi", on the same horizontal grid as `da` and with the same (or no)
+        time dim, e.g. both time means over the same period.
+    target : 1-D array-like
+        Depths (m, positive down, increasing). For method="linear" these are
+        the depths to interpolate to (e.g. the run's z_i values for interface
+        variables, z_l for layer variables). For method="conservative" they are
+        the bounds of the depth bins (e.g. the run's z_i values).
+    method : "linear" or "conservative"
+        "linear": linear interpolation in depth, for intensive quantities, on
+        "zi" or "zl".
+        "conservative": remap an extensive, per-layer quantity (e.g. a
+        thickness-integrated term in units of X m s-1) on "zl" into the depth
+        bins: each bin receives the fraction of each native layer it overlaps,
+        so units are unchanged and the column total is preserved.
+
+    Returns
+    -------
+    xarray.DataArray with the native vertical dim replaced by "z", with values
+    `target` for method="linear" or the bin centres for method="conservative".
+    Depths below the sea floor, and land, are NaN.
+
+    Notes
+    -----
+    Adapted from Dougie Squire's vertical regridding examples
+    (/g/data/tm70/ds0092/sandbox/mom_regrid_vert/vert_regrid.ipynb)
+    """
+    from xgcm import Grid
+
+    if "zi" in da.dims:
+        dim = "zi"
+    elif "zl" in da.dims:
+        dim = "zl"
+    else:
+        return da  # already on depth levels (or 2-D)
+
+    if "zi" not in e.dims:
+        raise ValueError(f"e must be on native interfaces 'zi', got dims {e.dims}")
+    target = np.asarray(target, dtype=float)
+    if target.ndim != 1 or not np.all(np.diff(target) > 0):
+        raise ValueError("target must be 1-D and strictly increasing (depths, positive down)")
+
+    depth_i = -e  # interface depths, positive down
+    bottom = depth_i.isel(zi=-1, drop=True)  # sea-floor depth
+
+    if method == "linear":
+        if dim == "zi":
+            if e.sizes["zi"] != da.sizes["zi"]:
+                raise ValueError("e and da have different numbers of interfaces")
+            src_depth = depth_i
+        else:
+            if e.sizes["zi"] != da.sizes["zl"] + 1:
+                raise ValueError("e must have one more interface than da has layers")
+            src_depth = interfaces_to_centres(depth_i)
+        src_dim = dim
+        coords = {"Z": {"center": dim}}
+        grid_ds = xr.Dataset(coords={dim: da[dim]})
+        kwargs = dict(method="linear", mask_edges=False)
+    elif method == "conservative":
+        if dim != "zl":
+            raise ValueError("method='conservative' needs a layer variable (dim 'zl')")
+        if e.sizes["zi"] != da.sizes["zl"] + 1:
+            raise ValueError("e must have one more interface than da has layers")
+        src_depth, src_dim = depth_i, "zi"
+        coords = {"Z": {"center": "zl", "outer": "zi"}}
+        grid_ds = xr.Dataset(coords={"zl": da.zl, "zi": e.zi})
+        kwargs = dict(method="conservative")
+    else:
+        raise ValueError(f"method must be 'linear' or 'conservative', got {method!r}")
+
+    # xgcm names the new dim after target_data, and needs the whole vertical
+    # dimension in one chunk
+    src_depth = src_depth.rename("z")
+    if da.chunks is not None:
+        da = da.chunk({dim: -1})
+    if src_depth.chunks is not None:
+        src_depth = src_depth.chunk({src_dim: -1})
+
+    grid = Grid(grid_ds, coords=coords, periodic=False, autoparse_metadata=False)
+    if method == "conservative":
+        # With conservative remapping, anything outside the target bins is dropped.
+        # Extend the outermost bins up/down so that nothing is lost.
+        bounds = target.copy()
+        bounds[0] = min(bounds[0], -1e4)
+        bounds[-1] = max(bounds[-1], 1e5)
+        out = grid.transform(da, "Z", bounds, target_data=src_depth, **kwargs)
+        out = out.assign_coords(z=(target[:-1] + target[1:]) / 2)
+    else:
+        out = grid.transform(da, "Z", target, target_data=src_depth, **kwargs)
+
+    # Mask below the sea floor and land.
+    if method == "conservative":
+        bin_tops = xr.DataArray(target[:-1], dims="z", coords={"z": out.z})
+        wet = bin_tops < bottom
+    else:
+        wet = out.z <= bottom
+    out = out.where(wet & (bottom > 0))
+
+    # xgcm puts the new dim last: restore the original dim order
+    out = out.transpose(*["z" if d == dim else d for d in da.dims])
+    out["z"].attrs = {"long_name": "Depth", "units": "m", "positive": "down", "axis": "Z"}
+    out.name = da.name
+    out.attrs = dict(da.attrs)
+    out.attrs["vertical_regridding"] = (
+        f"{method} from native {dim} to depth using interface heights e (native_to_z)"
+    )
+    return out
