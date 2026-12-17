@@ -10,16 +10,12 @@
 
 # Thin PBS wrapper. ENAME / ESMDIR below, then qsub.
 #
-# Requires the access-model-mkfigs package, which is provided via the
-# external/access-model-mkfigs git submodule (pinned commit) and run
-# directly as `python3 -m mkfigs.<module>`. This is an
-# interim measure until access-model-mkfigs is installed centrally in
-# access3-26.0x.
+# The pinned analysis3 module includes access-model-mkfigs.
 #
 ## Workflow — first run for a new experiment
 #1. Create a Figshare token and save it to ~/.figshare_token
-#1. cd /g/data/tm70/$USER && git clone --recurse-submodules git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git
-#1.   (already cloned without submodules? run: git submodule update --init --recursive)
+#1. cd /g/data/tm70/$USER && git clone git@github.com:ACCESS-Community-Hub/access-om3-paper-1.git
+#1. Load conda/analysis3-26.12 for login-node commands.
 #1. Edit this file: ENAME, ESMDIR, and the notebook `array` below
 #1. Ensure the experiment storage path is in the #PBS -l storage header above
 #1. (optional) check the issue list is up to date by running check_mkfigs_issues.py
@@ -30,40 +26,26 @@
 #      the results on a branch eval-<ENAME>, not main, and tag it <ENAME>-YYYY.MM.NNN)
 
 
-# access-model-mkfigs is loaded straight from the external/access-model-mkfigs
-# submodule via PYTHONPATH -- no venv, no pip install, nothing per-experiment.
-# Batch runs, interactive notebooks, and follow-up commands below all use the
-# same pinned commit -- there's no venv to activate for any of them.
-#
-## To run interactively:
-#   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
-#   (open a notebook — notebooks/mkfigs_bootstrap.py handles the PYTHONPATH bit)
-#
-## To run mkfigs commands from a login node:
-#   module purge; module use /g/data/xp65/public/modules; module load conda/analysis3
-#   export PYTHONPATH="<WFOLDER>/external/access-model-mkfigs/src:${PYTHONPATH}"
-#   python3 -m mkfigs.pushit  [--dry-run] [--check-figshare-upload]
+## Follow-up commands from a login node
+#   module use /g/data/xp65/public/modules
+#   module load conda/analysis3-26.12
+#   cd <WFOLDER>/notebooks
+#   Compare the active mkfigs build with the run log before uploading (see README.md).
+#   python3 -m mkfigs.pushit [--dry-run] [--check-figshare-upload]
 #   python3 -m mkfigs.restore [--ename ENAME] [--force]
-#
+
 ## To preview per-notebook PBS jobs (access-model-mkfigs v0.2.0 or newer):
 #   Use the login-node setup above, then run from notebooks/ with PROJECT set.
 #   python3 -m mkfigs.submit --dry-run SST pPV
 #
-## To upgrade access-model-mkfigs (bump the pinned submodule commit):
-#   cd external/access-model-mkfigs && git fetch --tags && git checkout <tag>
-#   cd ../.. && git add external/access-model-mkfigs && git commit -m "Bump access-model-mkfigs to <tag>"
 
-
-#
 ## Workflow — adding notebooks to (or re-running) an existing experiment
-## (details: "Workflow: add or re-run notebooks" in external/access-model-mkfigs/README.md)
+## See "Run and publish an evaluation on Gadi" in the repository README.
 #1. git fetch --tags
 #1. git checkout eval-<ENAME>
 #1.   (no eval-<ENAME> branch yet? create it from the last published tag:
 #1.    git switch -c eval-<ENAME> refs/tags/<ENAME>-YYYY.MM.NNN)
-#1. git submodule update --init --recursive
-#1.   If the pinned access-model-mkfigs predates the eval-<ENAME> workflow, update it to a compatible
-#1.   revision before proceeding (see the mkfigs README).
+#1. Follow the dependency setup in the README of the selected checkout.
 #1. python3 -m mkfigs.restore   # download previously committed notebooks from Figshare
 #1. Edit the notebook array below: add new notebooks, or re-enable ones to re-run
 #1. qsub mkfigs.sh
@@ -74,7 +56,7 @@
 set -x
 module purge
 module use /g/data/xp65/public/modules
-module load conda/analysis3-26.08
+module load conda/analysis3-26.12
 module list
 
 # ---------------------------------------------------------------------------
@@ -156,13 +138,6 @@ ENAME=MC_8km_jra_ryf-test2-expt-c349f800
 #ESMDIR=/g/data/ol01/outputs/access-om3-25km/MC_25km_jra_iaf+wombatlite_bs2-mpudig-backscat2-0578cc36/datastore.json
 
 # ---------------------------------------------------------------------------
-# access-model-mkfigs is provided via the external/access-model-mkfigs git
-# submodule (pinned commit) rather than pip-installed, so batch runs and
-# interactive notebooks use the exact same on-disk copy of the package.
-export PYTHONPATH="${WFOLDER%/}/external/access-model-mkfigs/src:${PYTHONPATH}"
-# ---------------------------------------------------------------------------
-
-# ---------------------------------------------------------------------------
 # Notebook list
 # Edit this list to control which notebooks are run.
 # ---------------------------------------------------------------------------
@@ -212,7 +187,7 @@ printf -v _all_notebooks '%s:' "${array[@]}"
 MKFIGS_NOTEBOOKS="${MKFIGS_NOTEBOOKS:-${_all_notebooks%:}}"
 
 # ---------------------------------------------------------------------------
-# Hand off to mkfigs-run (inherits the conda environment loaded above)
+# Hand off to mkfigs.run in the conda environment loaded above
 # ---------------------------------------------------------------------------
 export MKFIGS_NOTEBOOKS
 
