@@ -170,37 +170,37 @@ export PYTHONPATH="${WFOLDER%/}/external/access-model-mkfigs/src:${PYTHONPATH}"
 
 array=(
 #    #00_template_notebook
-    Bottom_age_tracer_in_ACCESS_OM3
-    MLD
-    MLD_max
-    Overturning_in_ACCESS_OM3
-    SeaIce_area
-    SeaIce_mass_budget_climatology  #needs conda/analysis3-26.07 or 26.06
-    SSS
-    SST
-    StraitTransports
-    MeridionalHeatTransport
-    temp-salt-vs-depth-time
-    pPV
-    Equatorial_pacific
-    SSS_Restoring_Timeseries
-    Timeseries_daily_extreme_from_2D_fields
-    timeseries
-    ocean_stats
-    Closure_assessment
-    IceOcean_flux_closure
-    SSH
+#    Bottom_age_tracer_in_ACCESS_OM3
+#    MLD
+#    MLD_max
+#    Overturning_in_ACCESS_OM3
+#    SeaIce_area
+#    SeaIce_mass_budget_climatology  #needs conda/analysis3-26.07 or 26.06
+#    SSS
+#    SST
+#    StraitTransports
+#    MeridionalHeatTransport
+#    temp-salt-vs-depth-time
+#    pPV
+#    Equatorial_pacific
+#    SSS_Restoring_Timeseries
+#    Timeseries_daily_extreme_from_2D_fields
+#    timeseries
+#    ocean_stats
+#    Closure_assessment
+#    IceOcean_flux_closure
+#    SSH
     wombatlite_global
-    Currents_streamfunction_variability
-    SeaIce_Vol
-    SeaIce_speed
-    temp-salt-vs-depth-latitude
-    Transects
-    WM_evaluation
-    MLD_manual
+#    Currents_streamfunction_variability
+#    SeaIce_Vol
+#    SeaIce_speed
+#    temp-salt-vs-depth-latitude
+#    Transects
+#    WM_evaluation
+#    MLD_manual
     Transects-mixing
     numerical_mixing_ACCESS_OM3
-    Truncation_locations
+#    Truncation_locations
 )
 #SSH uses a lot of memory !!
 

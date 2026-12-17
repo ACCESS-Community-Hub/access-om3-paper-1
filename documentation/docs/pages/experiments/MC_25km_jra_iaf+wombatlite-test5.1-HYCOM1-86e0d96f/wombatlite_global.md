@@ -13,7 +13,7 @@ Evaluation figures from ACCESS-OM3 experiment **MC_25km_jra_iaf+wombatlite-test5
 
 ## WOMBATlite global assessment metrics.
  
-![`wombatlite_global.ipynb`: Model metrics for WOMBATlite global assessment.](https://ndownloader.figshare.com/files/72394309) 
+![`wombatlite_global.ipynb`: Model metrics for WOMBATlite global assessment.](https://ndownloader.figshare.com/files/72681346) 
  
  Caption: `wombatlite_global.ipynb`: Model metrics for WOMBATlite global assessment.
  
