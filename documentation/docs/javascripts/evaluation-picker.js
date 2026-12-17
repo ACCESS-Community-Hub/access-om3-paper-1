@@ -1,6 +1,7 @@
 // "Evaluations" picker in the header: the latest evaluation of each experiment, newest run first, with a search box
-// and the same filters as the Experiments page of access-om3-configs (components, resolution, forcing); and on an
-// older evaluation, a box linking to the latest one.
+// and the same filters as the Experiments page of access-om3-configs (components, resolution, forcing, type tick boxes,
+// and "Show deleted": experiments whose output has been deleted are hidden until it is ticked; their evaluations
+// remain); and on an older evaluation, a box linking to the latest one.
 //
 // Not loaded by mkdocs.yml: Read the Docs injects it into every page of every version, old builds included,
 // with its Custom Script addon (Settings > Addons > Custom Script, URL
@@ -21,6 +22,7 @@
   var JS_YAML = "https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js";
   var TAG = /^(.+)-(\d{4})\.(\d{2})\.(\d{3})$/;
   var FILTERS = ["Components", "Resolution", "Forcing"];
+  var TYPES = ["Release", "Dev", "Sensitivity"];  // as on the Experiments page; an experiment not in experiments.yaml has none
   var versions = null, configs = null, latest = null, current = null, newestFirst = true;
   var CSS =
     ".eval-picker{position:relative;margin:0 .6rem}" +
@@ -40,7 +42,9 @@
     ".eval-picker__list a:hover{background:var(--md-default-fg-color--lightest)}" +
     ".eval-picker__list small{opacity:.7;white-space:nowrap;color:var(--md-default-fg-color)}" +
     ".eval-picker__list .eval-picker--here{font-weight:700}" +
-    ".eval-picker__none{padding:.3rem .4rem;opacity:.7}";
+    ".eval-picker__none{padding:.3rem .4rem;opacity:.7}" +
+    ".eval-picker__ticks{display:flex;gap:.5rem;align-items:center}.eval-picker__ticks label,.eval-picker__bar .eval-picker__del{font-weight:400}" +
+    ".eval-picker__gone{font-style:italic;opacity:.7;font-weight:400}";
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -82,9 +86,11 @@
       var tags = x && x.nominal_resolution && x.forcing && Array.isArray(x.components)
         ? { Resolution: x.nominal_resolution, Forcing: x.forcing, Components: x.components.join(" + ") } : fromName(e.name);
       e.tags = tags;
+      e.type = x && x.type || "";
+      e.deleted = !!(x && x.deleted);
       e.date = x && x.date ? day(x.date) : "";
       e.sortDate = e.date || e.month;  // not in experiments.yaml: the month of its evaluation instead
-      e.text = [e.name, e.release, e.date, tags.Resolution, tags.Forcing, tags.Components, x && x.description || ""].join(" ").toLowerCase();
+      e.text = [e.name, e.release, e.date, tags.Resolution, tags.Forcing, tags.Components, e.type, x && x.description || ""].join(" ").toLowerCase();
       return e;
     });
   }
@@ -104,6 +110,14 @@
     return vals.map(function (v) { return "<option>" + esc(v) + "</option>"; }).join("");
   }
 
+  // Type tick boxes, all ticked, for the types the listed experiments have
+  function typeTicks() {
+    var have = TYPES.filter(function (t) { return latest.some(function (e) { return e.type === t; }); });
+    return have.length ? '<span class="eval-picker__ticks">Type ' + have.map(function (t) {
+      return '<label><input type="checkbox" data-filter="Type" value="' + t + '" checked> ' + t + "</label>";
+    }).join("") + "</span>" : "";
+  }
+
   function render() {
     var header = document.querySelector(".md-header__inner");
     if (!latest || !latest.length || !header) return;
@@ -120,24 +134,31 @@
       '<input type="search" class="eval-picker__q" autocomplete="off" placeholder="Search experiments… (name, date, description)">' +
       '<div class="eval-picker__bar">' + FILTERS.map(function (f) {
         return "<label>" + f + ' <select data-filter="' + f + '"><option value="">Any</option>' + options(f) + "</select></label>";
-      }).join("") + "</div>" +
+      }).join("") + typeTicks() +
+      (latest.some(function (e) { return e.deleted; }) ? '<label class="eval-picker__del"><input type="checkbox" data-show="deleted"> Show deleted</label>' : "") +
+      "</div>" +
       '<div class="eval-picker__head"><span class="eval-picker__count"></span><button type="button" class="eval-picker__sort"></button></div>' +
       '<ul class="eval-picker__list"></ul></div>';
     header.insertBefore(box, header.querySelector(".md-search"));
     var btn = box.querySelector(".eval-picker__btn"), panel = box.querySelector(".eval-picker__panel"),
         q = box.querySelector("input"), list = box.querySelector("ul"), sortBtn = box.querySelector(".eval-picker__sort"),
-        selects = [].slice.call(box.querySelectorAll("select"));
+        selects = [].slice.call(box.querySelectorAll("select")),
+        ticks = [].slice.call(box.querySelectorAll('input[data-filter="Type"]')), showDeleted = box.querySelector('input[data-show="deleted"]');
     function fill() {
       var words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
       var shown = sorted(latest).filter(function (e) {
         return words.every(function (w) { return e.text.indexOf(w) >= 0; }) &&
-          selects.every(function (s) { return !s.value || e.tags[s.dataset.filter] === s.value; });
+          selects.every(function (s) { return !s.value || e.tags[s.dataset.filter] === s.value; }) &&
+          // Type: all ticked lets every experiment through (also one with no type); otherwise only the ticked types
+          (ticks.every(function (t) { return t.checked; }) || ticks.some(function (t) { return t.checked && t.value === e.type; })) &&
+          (!e.deleted || (showDeleted && showDeleted.checked));
       });
       box.querySelector(".eval-picker__count").textContent = "Showing " + shown.length + " of " + latest.length + " experiments";
       sortBtn.textContent = "Run date " + (newestFirst ? "▼ newest first" : "▲ oldest first");
       list.innerHTML = shown.map(function (e) {
         var here = current && current.name === e.name;
-        return '<li><a href="' + esc(e.url) + '"' + (here ? ' class="eval-picker--here"' : "") + "><span>" + esc(e.name) + "</span>" +
+        return '<li><a href="' + esc(e.url) + '"' + (here ? ' class="eval-picker--here"' : "") + "><span>" + esc(e.name) +
+          (e.deleted ? ' <span class="eval-picker__gone">(output deleted)</span>' : "") + "</span>" +
           "<small" + (e.date ? "" : ' title="Not in experiments.yaml of access-om3-configs: month of its evaluation"') + ">" +
           esc(e.date || e.month + " (eval.)") + "</small><small>" + esc(e.release) + "</small></a></li>";
       }).join("") || '<li class="eval-picker__none">No matching experiments</li>';
@@ -145,7 +166,7 @@
     function open(on) { panel.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) { fill(); q.focus(); } }
     btn.addEventListener("click", function () { open(panel.hidden); });
     q.addEventListener("input", fill);
-    selects.forEach(function (s) { s.addEventListener("change", fill); });
+    selects.concat(ticks, showDeleted ? [showDeleted] : []).forEach(function (s) { s.addEventListener("change", fill); });
     sortBtn.addEventListener("click", function () { newestFirst = !newestFirst; fill(); });
     q.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") open(false);
