@@ -61,6 +61,7 @@ ISSUES: dict[str, str] = {
     "ocean_stats":                             f"[#175]({_GH}/175) — Evaluation: ocean_stats diagnostics",
     "51_si_drift_osi455":                      f"[#51]({_GH}/51) — Sea ice drift vs OSI-455",
     "Truncation_locations":                    f"[#154]({_GH}/154) — Velocity truncation locations (numerical stability diagnostic)",
+    "SeaIce_polynya_extent":                   f"[#53]({_GH}/53) — Polynya extent and ice production vs satellite estimate",
 }
 
 CATEGORIES_SOURCE = f"{_GH}/23"
