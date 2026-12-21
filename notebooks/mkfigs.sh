@@ -138,6 +138,18 @@ ENAME=MC_25km_jra_iaf+wombatlite-test5.1-8f50b769
 ESMDIR=/g/data/tm70/cyb561/esm_datastores/ol01_full/MC_8km_jra_ryf-test2-expt-c349f800/datastore.json  # built from /g/data/ol01/outputs/access-om3-8km/MC_8km_jra_ryf-test2-expt-c349f800
 ENAME=MC_8km_jra_ryf-test2-expt-c349f800
 
+# Optional: run the notebooks with values other than the defaults in their papermill
+# "parameters" cell, e.g. a shorter averaging window for a short or spinning-up run.
+# Space-separated NAME=VALUE pairs; each value is read as YAML, so [1908,1909] is a list.
+# Parameters are passed to every notebook in the run and listed on the experiment's
+# landing page. Notebooks without the corresponding parameter ignore it.
+# Note that some notebooks retain predefined averaging windows for IAF or CM3 runs,
+# even when NYEARS is overridden.
+# Set them next to the ENAME they belong to,
+# since they also apply to any ENAME below.
+#export MKFIGS_PARAMETERS="NYEARS=2"                       # average the last 2 complete years
+#export MKFIGS_PARAMETERS="averaging_period=[1908,1909]"   # or give the years explicitly
+
 #supplementary
 ##AHogg GM* runs
 #ENAME=MC_25km_jra_iaf-1.0-beta-gm1-d968c801
