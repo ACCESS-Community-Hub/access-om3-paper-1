@@ -141,8 +141,11 @@ ENAME=MC_8km_jra_ryf-test2-expt-c349f800
 # Optional: run the notebooks with values other than the defaults in their papermill
 # "parameters" cell, e.g. a shorter averaging window for a short or spinning-up run.
 # Space-separated NAME=VALUE pairs; each value is read as YAML, so [1908,1909] is a list.
-# They apply to every notebook in the run (notebooks without that parameter ignore it),
-# and the experiment's landing page lists them. Set them next to the ENAME they belong to,
+# Parameters are passed to every notebook in the run and listed on the experiment's
+# landing page. Notebooks without the corresponding parameter ignore it.
+# Note that some notebooks retain predefined averaging windows for IAF or CM3 runs,
+# even when NYEARS is overridden.
+# Set them next to the ENAME they belong to,
 # since they also apply to any ENAME below.
 #export MKFIGS_PARAMETERS="NYEARS=2"                       # average the last 2 complete years
 #export MKFIGS_PARAMETERS="averaging_period=[1908,1909]"   # or give the years explicitly
