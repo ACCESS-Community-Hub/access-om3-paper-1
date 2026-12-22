@@ -137,6 +137,11 @@ ENAME=MC_25km_jra_iaf+wombatlite-test5.1-8f50b769
 #
 ESMDIR=/g/data/tm70/cyb561/esm_datastores/ol01_full/MC_8km_jra_ryf-test2-expt-c349f800/datastore.json  # built from /g/data/ol01/outputs/access-om3-8km/MC_8km_jra_ryf-test2-expt-c349f800
 ENAME=MC_8km_jra_ryf-test2-expt-c349f800
+#
+ESMDIR=/g/data/ol01/outputs/access-om3-8km/MC_8km_jra_ryf-bonus-dev-MC_8km_jra_ryf-bonus-902cb381/experiment_datastore.json
+ENAME=MC_8km_jra_ryf-bonus-dev-MC_8km_jra_ryf-bonus-902cb381
+# 1910 has sea ice and hourly ocean snapshots only, so give the years: NYEARS=2 alone would use 1909-1910 for sea ice.
+export MKFIGS_PARAMETERS="NYEARS=2 averaging_period=[1908,1909]"
 
 # Optional: run the notebooks with values other than the defaults in their papermill
 # "parameters" cell, e.g. a shorter averaging window for a short or spinning-up run.
