@@ -69,6 +69,8 @@ plugins:
       ignore_h1_titles: true
       include:
         - "**/*.ipynb"  # matched against abs_src_path via PurePath.match — no leading path
+  - resolve-absolute-urls:
+      url_versioning_scheme: multiple_versions_without_translations
 
 markdown_extensions:
   - attr_list
