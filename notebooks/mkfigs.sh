@@ -1,10 +1,10 @@
 #!/bin/bash
 #PBS -l storage=scratch/x77+scratch/tm70+gdata/tm70+gdata/ik11+gdata/ol01+gdata/xp65+gdata/av17+gdata/x77+gdata/g40+gdata/v45+gdata/cj50+gdata/vk83+gdata/zv30+gdata/p73+gdata/rt52+gdata/ia39
 #PBS -m ae
-#PBS -q normal
+#PBS -q hugemem
 #PBS -W umask=0022
 #PBS -l ncpus=16
-#PBS -l mem=190GB
+#PBS -l mem=490GB
 #PBS -l walltime=24:00:00
 #PBS -l jobfs=200GB
 
